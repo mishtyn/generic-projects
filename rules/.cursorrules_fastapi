@@ -1,0 +1,117 @@
+# Project Coding Rules
+
+## 1. General Architecture Principles
+
+- Follow clean architecture principles.
+- Keep business logic out of routers.
+- Use Repository pattern for DB access.
+- Use SQLAlchemy ORM (no raw SQL unless explicitly required).
+- Prefer async everywhere (async def, async SQLAlchemy sessions).
+- Keep functions small and single-responsibility.
+- Explicit typing is mandatory.
+
+---
+
+## 2. FastAPI Conventions
+
+- Routers only handle:
+  - request validation
+  - response formatting
+  - dependency injection
+- No business logic in routers.
+
+- Use dependency injection for:
+  - database sessions
+  - services
+  - repositories
+
+- All endpoints must:
+  - have response_model
+  - have proper status_code
+  - use Pydantic schemas
+
+---
+
+## 3. Database Rules (SQLAlchemy)
+
+- Use ORM style only.
+- Never access DB directly from routers.
+- Always use repositories.
+
+- Each repository:
+  - works with a single model
+  - does not contain business logic
+  - returns ORM models (not dicts)
+
+- Use explicit relationships loading (selectinload/joinedload).
+- Avoid N+1 queries.
+
+- All migrations must be generated with Alembic.
+- Never modify database manually.
+
+---
+
+## 4. Celery Rules
+
+- Celery tasks must:
+  - be idempotent
+  - have retries configured
+  - log errors properly
+
+- Business logic must not live inside task functions.
+- Tasks should call service layer.
+
+---
+
+## 5. Logging Rules (Loguru)
+
+- Use structured logging.
+- Never use print().
+- Log:
+  - errors with stack trace
+  - important business events
+  - external API failures
+
+- Do not log sensitive data.
+
+---
+
+## 6. Code Style
+
+- Python 3.12+
+- Use typing everywhere.
+- Use dataclasses or Pydantic where appropriate.
+- Prefer explicit imports.
+- Avoid circular imports.
+- No wildcard imports.
+
+- Use clear naming:
+  - user_repository
+  - user_service
+  - create_user()
+
+---
+
+## 7. Naming Conventions
+
+### Files
+- user_repository.py
+- user_service.py
+- user_router.py
+- user_schema.py
+
+### Classes
+- UserRepository
+- UserService
+- CreateUserSchema
+
+### Functions
+- create_user
+- get_user_by_id
+- update_user_status
+
+---
+
+## 8. Commit Naming Rules (Auto-generated commits)
+
+Auto-generated commits must follow this format:

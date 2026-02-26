@@ -1,0 +1,210 @@
+# Project Coding Rules (Django + Templates)
+
+## 1. Architecture Principles
+
+- Follow Django MVT (Model–View–Template).
+- Business logic must NOT live inside templates.
+- Keep views thin.
+- Move complex logic to:
+  - services.py
+  - domain modules
+  - selectors.py (for complex queries)
+
+- Do not place business logic inside models unless it belongs to the model domain.
+
+- Keep separation:
+  - queries → selectors
+  - mutations → services
+  - rendering → views
+  - presentation → templates
+
+---
+
+## 2. Django Views Rules
+
+- Prefer function-Based Views unless class-based is simpler.
+- Views must:
+  - validate input
+  - call services
+  - prepare context
+  - return rendered template
+
+- No heavy business logic inside views.
+- No raw SQL inside views.
+- Always use Django ORM.
+
+- Name views clearly:
+  - edit_account
+  - telegram_login
+  - email_confirm
+
+---
+
+## 3. Templates Rules
+
+- Templates must NOT contain:
+  - business logic
+  - database queries
+  - complex calculations
+
+- Only allow:
+  - display logic
+  - loops
+  - conditionals
+
+- Use `{% include %}` for reusable blocks.
+- Avoid duplicated markup.
+
+- Naming:
+  - user/list.html
+  - user/detail.html
+  - partials/_user_card.html
+
+---
+
+## 4. Models Rules
+
+- Use Django ORM only.
+- No raw SQL unless absolutely necessary.
+- Keep models focused on data representation.
+- Use model methods only if logic belongs to the entity.
+
+- Avoid fat models.
+- Avoid cross-app tight coupling.
+
+---
+
+## 5. Services & Selectors Pattern
+
+### selectors.py
+- Only read operations.
+- Return QuerySets or model instances.
+- No mutations allowed.
+
+### services.py
+- Only business logic.
+- Perform create/update/delete.
+- Wrap complex operations in transactions.
+- Must be idempotent where possible.
+
+---
+
+## 6. Logging Rules (logging + loguru)
+
+- Never use print().
+- Use structured logging.
+- Every log must contain prefix based on:
+  - view name
+  - function name
+  - or business logic block
+
+### Log format example:
+
+[edit_account] Fetching users
+[telegram_login] Order successfully created
+
+### Rules:
+
+- Log:
+  - errors with traceback
+  - important state changes
+  - external integrations
+  - validation failures
+
+- Do NOT log:
+  - passwords
+  - tokens
+  - sensitive user data
+
+- Logging level rules:
+  - debug → internal flow
+  - info → business events
+  - warning → recoverable issues
+  - error → exceptions
+  - critical → system-level failure
+
+---
+
+## 7. Naming Conventions
+
+### Files
+- views.py
+- models.py
+- services.py
+- selectors.py
+- urls.py
+
+### Classes
+- UserService
+- OrderSelector
+
+### Functions
+- create_user
+- get_user_by_id
+- validate_payment
+
+---
+
+## 8. Commit Naming Rules (MANDATORY)
+
+All auto-generated commits MUST follow:
+
+### Rules:
+
+- Must start with: `feature:`
+- Description must be short.
+- Lowercase.
+- No punctuation at the end.
+- No ticket numbers.
+- No scope.
+
+### Examples:
+
+feature: add user list page
+feature: implement order creation
+feature: add login form validation
+feature: optimize user queryset
+feature: refactor payment service
+
+---
+
+## 9. Auto-Generated Code Restrictions
+
+When generating code:
+
+- Do NOT change Django project structure.
+- Do NOT introduce new dependencies unless explicitly requested.
+- Do NOT mix business logic into templates.
+- Do NOT add raw SQL without reason.
+- Do NOT duplicate logic already existing.
+- Follow existing style strictly.
+
+---
+
+## 10. Performance & Safety
+
+- Avoid N+1 queries.
+- Use select_related / prefet ch_related where needed.
+- Validate all user input.
+- Use transactions for multi-step operations.
+- Handle exceptions explicitly.
+
+---
+
+## 11. Template Context Rules
+
+- Context must be minimal.
+- Do not pass entire QuerySets if not needed.
+- Do not compute heavy logic in template context.
+- Pre-process data inside services/selectors.
+
+---
+
+## 12. Code Quality Rules
+
+- Python 3.12+
+- Explicit typing where reasonable.
+- No wildcard imports.
+- Keep functions under ~40 lines.
+- One responsibility per function.
+- Avoid deeply nested logic.
