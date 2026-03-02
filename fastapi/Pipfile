@@ -1,0 +1,20 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+alembic = "*"
+fastapi = "*"
+sqlalchemy = "*"
+pydantic = "*"
+pydantic-settings = "*"
+uvicorn = "*"
+logfire = {extras = ["celery", "sqlalchemy", "fastapi"], version = "*"}
+celery = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.13"
+python_full_version = "3.13.9"
